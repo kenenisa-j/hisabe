@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -29,13 +30,99 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   bool _isGoogleLoading = false;
   String? _errorMessage;
 
+  late final TapGestureRecognizer _termsRecognizer;
+  late final TapGestureRecognizer _privacyRecognizer;
+
+  @override
+  void initState() {
+    super.initState();
+    _termsRecognizer = TapGestureRecognizer()..onTap = () => _showLegalSheet(isPrivacy: false);
+    _privacyRecognizer = TapGestureRecognizer()..onTap = () => _showLegalSheet(isPrivacy: true);
+  }
+
   @override
   void dispose() {
+    _termsRecognizer.dispose();
+    _privacyRecognizer.dispose();
     _fullNameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  void _showLegalSheet({required bool isPrivacy}) {
+    final title = isPrivacy ? 'Privacy Policy' : 'Terms of Service';
+    final body = isPrivacy
+        ? 'HISABE respects your financial privacy:\n\n'
+            '• Bank SMS Parsing: SMS scanning happens locally on your device. Only matched transaction details you confirm are saved to your ledger.\n'
+            '• No Bank Credentials: HISABE never asks for your bank PIN, password, or OTP.\n'
+            '• Account Data: Your personal ledger data is stored securely for syncing across your devices.\n'
+            '• Control: You can export or delete your data at any time from Settings > Data Management.'
+        : 'Welcome to HISABE:\n\n'
+            '• Personal Ledger Tool: HISABE helps you record and track your income, expenses, budgets, savings goals, and debts. It does not move money or access your bank accounts directly.\n'
+            '• Accuracy: You are responsible for reviewing and confirming any SMS-detected or manually entered transactions.\n'
+            '• Acceptable Use: You agree to use HISABE for lawful personal or business financial tracking.\n'
+            '• Updates: We may update these terms as new features are added.';
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Icon(
+                  isPrivacy ? Icons.privacy_tip_outlined : Icons.description_outlined,
+                  color: const Color(0xFF0D5C3A),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  title,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              body,
+              style: const TextStyle(fontSize: 13.5, height: 1.5),
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF0D5C3A),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Got it'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _handleSignUp() async {
@@ -479,21 +566,25 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                           child: RichText(
                             text: TextSpan(
                               style: TextStyle(fontSize: 13, color: textColor),
-                              children: const [
-                                TextSpan(text: 'I agree to the '),
+                              children: [
+                                const TextSpan(text: 'I agree to the '),
                                 TextSpan(
                                   text: 'Terms',
-                                  style: TextStyle(
+                                  recognizer: _termsRecognizer,
+                                  style: const TextStyle(
                                     color: Color(0xFF0D5C3A),
                                     fontWeight: FontWeight.bold,
+                                    decoration: TextDecoration.underline,
                                   ),
                                 ),
-                                TextSpan(text: ' and '),
+                                const TextSpan(text: ' and '),
                                 TextSpan(
                                   text: 'Privacy Policy',
-                                  style: TextStyle(
+                                  recognizer: _privacyRecognizer,
+                                  style: const TextStyle(
                                     color: Color(0xFF0D5C3A),
                                     fontWeight: FontWeight.bold,
+                                    decoration: TextDecoration.underline,
                                   ),
                                 ),
                               ],
@@ -640,6 +731,33 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                           ),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 10),
+
+                    // How does HISABE work?
+                    Center(
+                      child: InkWell(
+                        onTap: () => context.push('/how-it-works'),
+                        borderRadius: BorderRadius.circular(8),
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.help_outline_rounded, size: 15, color: Color(0xFF0D5C3A)),
+                              SizedBox(width: 6),
+                              Text(
+                                'How does HISABE work?',
+                                style: TextStyle(
+                                  color: Color(0xFF0D5C3A),
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 16),
                   ],

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/storage/token_storage.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../data/tutorial_step_data.dart';
 import '../widgets/tutorial_mockup_widgets.dart';
 
@@ -392,45 +393,44 @@ class _HowItWorksScreenState extends ConsumerState<HowItWorksScreen> {
 
                 // ── B. STEP-BY-STEP HOW TO USE GUIDE ─────────────────────────
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.format_list_numbered_rounded,
-                            color: Color(0xFF10B981),
-                            size: 18,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'How to Use — Steps',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: textPrimary,
-                              ),
-                            ),
-                            Text(
-                              'Tap any step to see details and interactive examples.',
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                color: textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.format_list_numbered_rounded,
+                        color: Color(0xFF10B981),
+                        size: 18,
+                      ),
                     ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'How to Use — Steps',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: textPrimary,
+                            ),
+                          ),
+                          Text(
+                            'Tap any step to see details and interactive examples.',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
@@ -998,11 +998,62 @@ class _HowItWorksScreenState extends ConsumerState<HowItWorksScreen> {
                 // ── Try Feature Directly in HISABE ───────────────────────────
                 InkWell(
                   onTap: () {
-                    // Navigate to real app feature.
-                    // Use context.go() so StatefulShellRoute tabs (e.g. /home)
-                    // navigate correctly instead of pushing a blank overlay.
-                    if (step.tryActionRoute.isNotEmpty) {
-                      context.go(step.tryActionRoute);
+                    if (step.tryActionRoute.isEmpty) return;
+                    final authState = ref.read(authNotifierProvider);
+                    if (authState.status != AuthStatus.authenticated) {
+                      showDialog(
+                        context: context,
+                        builder: (dialogContext) => AlertDialog(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          title: const Row(
+                            children: [
+                              Icon(
+                                Icons.account_circle_outlined,
+                                color: Color(0xFF0D5C3A),
+                              ),
+                              SizedBox(width: 8),
+                              Text('Account Required'),
+                            ],
+                          ),
+                          content: Text(
+                            'Please create an account or sign in first to try "${step.tryActionLabel}" in HISABE.',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(dialogContext),
+                              child: const Text('Cancel'),
+                            ),
+                            TextButton(
+                              onPressed: () {
+                                Navigator.pop(dialogContext);
+                                context.go('/sign-in');
+                              },
+                              child: const Text('Sign In'),
+                            ),
+                            ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF0D5C3A),
+                                foregroundColor: Colors.white,
+                              ),
+                              onPressed: () {
+                                Navigator.pop(dialogContext);
+                                context.go('/sign-up');
+                              },
+                              child: const Text('Create Account'),
+                            ),
+                          ],
+                        ),
+                      );
+                      return;
+                    }
+                    // Use context.go() only for StatefulShellRoute branches (/home);
+                    // use context.push() for all other routes so Back returns to this guide.
+                    if (step.tryActionRoute == '/home') {
+                      context.go('/home');
+                    } else {
+                      context.push(step.tryActionRoute);
                     }
                   },
                   borderRadius: BorderRadius.circular(12),
