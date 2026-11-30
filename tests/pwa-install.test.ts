@@ -22,7 +22,7 @@ import manifest from '../src/app/manifest'
 describe('PWA Manifest Configuration', () => {
     it('manifest returns valid PWA configuration with required properties', () => {
         const config = manifest()
-        assert.equal(config.name, 'Hisabe ሂሳብ — Ethiopian Finance')
+        assert.equal(config.name, 'Hisabe ሒሳብ — Ethiopian Finance')
         assert.equal(config.short_name, 'Hisabe')
         assert.equal(config.display, 'standalone')
         assert.equal(config.start_url, '/dashboard')

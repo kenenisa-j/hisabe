@@ -18,7 +18,7 @@ export function HisabeLogoMark({ size = 36, className }: HisabeLogoProps) {
             height={size}
             viewBox="0 0 100 100"
             className={className}
-            aria-label="Hisabe ሂሳብ logo"
+            aria-label="Hisabe ሒሳብ logo"
         >
             <defs>
                 <linearGradient id="hbBg" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -85,7 +85,7 @@ export function HisabeLogoMark({ size = 36, className }: HisabeLogoProps) {
 
 /**
  * Full branded lockup: logo mark + text wordmark.
- * HTML text renders Ge'ez (ሂሳብ) correctly using the browser's Unicode font.
+ * HTML text renders Ge'ez (ሒሳብ) correctly using the browser's Unicode font.
  */
 export function HisabeWordmark() {
     return (
@@ -94,7 +94,7 @@ export function HisabeWordmark() {
             <span className="flex flex-col leading-none">
                 <span className="text-[15px] font-bold tracking-tight text-foreground">
                     Hisabe{' '}
-                    <span className="text-amber-400 font-semibold">ሂሳብ</span>
+                    <span className="text-amber-400 font-semibold">ሒሳብ</span>
                 </span>
                 <span className="text-[9px] font-semibold text-muted-foreground tracking-widest uppercase mt-0.5">
                     Ethiopian Finance

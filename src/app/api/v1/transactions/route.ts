@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { withApiAuth, AuthenticatedContext } from '@/lib/api-auth'
 import { getTransactions, createTransaction } from '@/services/transaction-service'
+import { sql } from '@/lib/db'
 
 export const GET = withApiAuth(async (req: NextRequest, { userId }: AuthenticatedContext) => {
     try {
@@ -40,13 +41,33 @@ export const GET = withApiAuth(async (req: NextRequest, { userId }: Authenticate
 export const POST = withApiAuth(async (req: NextRequest, { userId }: AuthenticatedContext) => {
     try {
         const body = await req.json()
+        let categoryId: string | null = null
+        const rawCat = body.categoryId || body.category
+
+        if (rawCat) {
+            const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawCat)
+            if (isUuid) {
+                categoryId = rawCat
+            } else {
+                const [catRow] = await sql`
+                    SELECT id FROM categories 
+                    WHERE LOWER(name) = LOWER(${rawCat}) AND (user_id = ${userId} OR user_id IS NULL)
+                    LIMIT 1
+                `
+                if (catRow) {
+                    categoryId = catRow.id
+                }
+            }
+        }
+
         const result = await createTransaction(userId, {
             accountId: body.accountId,
-            categoryId: body.categoryId,
+            categoryId: categoryId,
             amount: parseFloat(body.amount),
             type: body.type,
-            description: body.description,
-            transactionDate: body.transactionDate || body.date,
+            description: body.description || body.note || null,
+            transactionDate: (body.transactionDate || body.date || new Date().toISOString()).split('T')[0],
+            source: body.source === 'bank_sms' ? 'bank_sms' : 'manual',
         })
 
         return NextResponse.json(

@@ -67,6 +67,38 @@ export async function ensureTablesExist() {
     `
 
         await sql`
+      CREATE TABLE IF NOT EXISTS budgets (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id TEXT NOT NULL,
+        category_id UUID NOT NULL,
+        amount NUMERIC(14, 2) NOT NULL,
+        month INTEGER NOT NULL,
+        year INTEGER NOT NULL,
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+        updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+        CONSTRAINT unique_user_category_month_year UNIQUE (user_id, category_id, month, year)
+      );
+    `
+
+        await sql`
+      CREATE TABLE IF NOT EXISTS debts (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id TEXT NOT NULL,
+        account_id UUID,
+        person_name VARCHAR(255) NOT NULL,
+        type VARCHAR(20) NOT NULL,
+        amount NUMERIC(14, 2) NOT NULL,
+        paid_amount NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
+        currency VARCHAR(10) NOT NULL DEFAULT 'ETB',
+        due_date DATE,
+        status VARCHAR(20) NOT NULL DEFAULT 'unsettled',
+        notes TEXT,
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+        updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+      );
+    `
+
+        await sql`
       CREATE TABLE IF NOT EXISTS user_settings (
         user_id TEXT PRIMARY KEY,
         theme VARCHAR(30) DEFAULT 'light',
@@ -125,6 +157,76 @@ export async function ensureTablesExist() {
 
         await sql`
       ALTER TABLE accounts ADD COLUMN IF NOT EXISTS allow_overdraft BOOLEAN NOT NULL DEFAULT FALSE;
+    `
+
+        // Phase 2 Sync schema columns and tables
+        await sql`ALTER TABLE transactions ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW();`
+        await sql`ALTER TABLE transactions ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP WITH TIME ZONE;`
+        await sql`ALTER TABLE transactions ADD COLUMN IF NOT EXISTS source VARCHAR(20) DEFAULT 'manual';`
+        await sql`ALTER TABLE accounts ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP WITH TIME ZONE;`
+        await sql`ALTER TABLE budgets ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP WITH TIME ZONE;`
+        await sql`ALTER TABLE savings_goals ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP WITH TIME ZONE;`
+        await sql`ALTER TABLE debts ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP WITH TIME ZONE;`
+        await sql`ALTER TABLE categories ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW();`
+        await sql`ALTER TABLE categories ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP WITH TIME ZONE;`
+
+        await sql`
+      CREATE TABLE IF NOT EXISTS savings_contributions (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id VARCHAR NOT NULL,
+        goal_id UUID NOT NULL,
+        account_id UUID NOT NULL,
+        amount NUMERIC(14, 2) NOT NULL,
+        note TEXT,
+        contribution_date TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+        updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+        deleted_at TIMESTAMP WITH TIME ZONE
+      );
+    `
+
+        await sql`
+      CREATE TABLE IF NOT EXISTS bank_sms_reviews (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id TEXT NOT NULL,
+        fingerprint TEXT NOT NULL,
+        bank_code VARCHAR(50),
+        bank_name VARCHAR(100),
+        account_suffix VARCHAR(20),
+        matched_account_id UUID,
+        amount NUMERIC(14, 2),
+        currency VARCHAR(10) DEFAULT 'ETB',
+        direction VARCHAR(20),
+        transaction_date TIMESTAMP WITH TIME ZONE,
+        transaction_reference TEXT,
+        sender_or_counterparty TEXT,
+        review_status VARCHAR(50) DEFAULT 'needs_review',
+        confidence_score NUMERIC(5, 4) DEFAULT 0,
+        is_duplicate_candidate BOOLEAN DEFAULT FALSE,
+        duplicate_match_id TEXT,
+        raw_message_hash TEXT,
+        linked_transaction_id UUID,
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+        updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+        UNIQUE(user_id, fingerprint)
+      );
+    `
+
+        await sql`
+      CREATE TABLE IF NOT EXISTS user_feedback (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        reference_id VARCHAR(50) NOT NULL UNIQUE,
+        user_id TEXT NOT NULL,
+        category VARCHAR(50) NOT NULL,
+        subject VARCHAR(255) NOT NULL,
+        description TEXT NOT NULL,
+        rating INTEGER,
+        attachment_data TEXT,
+        status VARCHAR(30) DEFAULT 'New',
+        admin_response TEXT,
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+        updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+      );
     `
 
         isInitialized = true

@@ -1,4 +1,3 @@
-import 'server-only'
 import { adminAuth } from './admin'
 import { sql } from '@/lib/db'
 import type { DecodedIdToken } from 'firebase-admin/auth'
@@ -68,13 +67,20 @@ export async function verifyFirebaseSessionOrToken(
  * Identity Rules:
  * 1. If an explicit mapping exists in auth_identity_mappings (e.g. existing Clerk-origin accounts),
  *    returns the canonical user_id (e.g. user_2xxx).
- * 2. If no mapping exists, the user is a direct Firebase user; canonical user_id is the firebaseUid.
- * 3. Any database or connection error FAILS CLOSED immediately (throws, does not fallback to empty/guest).
+ * 2. If no mapping exists, but the Firebase account has a cryptographically verified email
+ *    matching an existing canonical profile (e.g. from web), securely links the identity
+ *    in auth_identity_mappings and migrates any duplicate data to the canonical user.
+ * 3. If no existing profile exists, the user is a direct Firebase user; canonical user_id is the firebaseUid.
+ * 4. Any database or connection error FAILS CLOSED immediately (throws, does not fallback to empty/guest).
  *
  * @param firebaseUid Cryptographically verified Firebase UID
+ * @param email Verified email from decoded token
+ * @param isEmailVerified Cryptographic confirmation that email is verified
  */
 export async function resolveCanonicalIdentity(
-    firebaseUid: string
+    firebaseUid: string,
+    email?: string,
+    isEmailVerified?: boolean
 ): Promise<{ canonicalUserId: string; isMapped: boolean }> {
     if (!firebaseUid || typeof firebaseUid !== 'string' || firebaseUid.trim().length === 0) {
         throw new Error('Identity resolution failed: Invalid Firebase UID')
@@ -92,6 +98,52 @@ export async function resolveCanonicalIdentity(
             return {
                 canonicalUserId: rows[0].canonical_user_id,
                 isMapped: true,
+            }
+        }
+
+        // Check for secure linkage to existing canonical web account if email is verified
+        if (email && isEmailVerified) {
+            const normalizedEmail = email.trim().toLowerCase()
+            const existingProfiles = (await sql`
+                SELECT id, email FROM profiles
+                WHERE LOWER(email) = ${normalizedEmail}
+                  AND id != ${firebaseUid}
+                ORDER BY (CASE WHEN id LIKE 'user_%' THEN 0 ELSE 1 END), created_at ASC
+                LIMIT 1
+            `) as { id: string; email: string }[]
+
+            if (existingProfiles.length > 0 && existingProfiles[0].id) {
+                const canonicalId = existingProfiles[0].id
+                const existingMapping = (await sql`
+                    SELECT firebase_uid FROM auth_identity_mappings
+                    WHERE canonical_user_id = ${canonicalId}
+                    LIMIT 1
+                `) as { firebase_uid: string }[]
+
+                if (existingMapping.length === 0 || existingMapping[0].firebase_uid === firebaseUid) {
+                    await sql`
+                        INSERT INTO auth_identity_mappings (firebase_uid, canonical_user_id, created_at)
+                        VALUES (${firebaseUid}, ${canonicalId}, NOW())
+                        ON CONFLICT (firebase_uid) DO UPDATE SET canonical_user_id = EXCLUDED.canonical_user_id
+                    `
+
+                    // Preserve all records: migrate any records that were temporarily attached to firebaseUid
+                    try {
+                        await sql`UPDATE accounts SET user_id = ${canonicalId} WHERE user_id = ${firebaseUid}`
+                        await sql`UPDATE transactions SET user_id = ${canonicalId} WHERE user_id = ${firebaseUid}`
+                        await sql`UPDATE budgets SET user_id = ${canonicalId} WHERE user_id = ${firebaseUid}`
+                        await sql`UPDATE savings_goals SET user_id = ${canonicalId} WHERE user_id = ${firebaseUid}`
+                        await sql`UPDATE debts SET user_id = ${canonicalId} WHERE user_id = ${firebaseUid}`
+                        await sql`UPDATE transfers SET user_id = ${canonicalId} WHERE user_id = ${firebaseUid}`
+                    } catch (migErr) {
+                        console.error('Data migration note:', migErr)
+                    }
+
+                    return {
+                        canonicalUserId: canonicalId,
+                        isMapped: true,
+                    }
+                }
             }
         }
 
@@ -114,7 +166,7 @@ export async function resolveCanonicalIdentity(
  * Rules:
  * 1. Checks if a profile row already exists with id = canonicalUserId.
  * 2. If it already exists (e.g. existing Clerk users or returning Firebase users), DO NOT overwrite or modify existing records.
- * 3. If it does not exist (brand new Firebase user), safely inserts a initial profile row.
+ * 3. If it does not exist (brand new Firebase user), safely inserts an initial profile row.
  * 4. Never links or re-assigns accounts based on email alone.
  * 5. Fails closed on database errors.
  */
@@ -171,12 +223,21 @@ export async function authenticateServerRequest(
     // 1. Cryptographic token verification
     const decodedToken = await verifyFirebaseIdToken(token)
     const firebaseUid = decodedToken.uid
+    const email = decodedToken.email || ''
+    const isEmailVerified = Boolean(
+        decodedToken.email_verified ||
+        decodedToken.firebase?.sign_in_provider === 'google.com' ||
+        decodedToken.firebase?.sign_in_provider === 'apple.com'
+    )
 
-    // 2. Identity resolution (fail-closed)
-    const { canonicalUserId, isMapped } = await resolveCanonicalIdentity(firebaseUid)
+    // 2. Identity resolution (fail-closed, secure email-linkage for verified tokens)
+    const { canonicalUserId, isMapped } = await resolveCanonicalIdentity(
+        firebaseUid,
+        email,
+        isEmailVerified
+    )
 
     // 3. Ensure profile exists for the canonical user ID
-    const email = decodedToken.email || ''
     const name = decodedToken.name || (decodedToken.email ? decodedToken.email.split('@')[0] : 'User')
     const picture = decodedToken.picture
 

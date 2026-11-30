@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
     return {
-        name: 'Hisabe ሂሳብ — Ethiopian Finance',
+        name: 'Hisabe ሒሳብ — Ethiopian Finance',
         short_name: 'Hisabe',
         description: 'Track your ETB & USD expenses, budgets, savings, and debts — built for Ethiopia.',
         start_url: '/dashboard',

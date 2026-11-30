@@ -62,7 +62,7 @@ export function BankBrandLogo({ name, type, className = '', size = 'md' }: BankB
 
     // 1. CBE Birr (Must check before CBE!)
     if (lower.includes('cbe birr') || lower.includes('cbebirr')) {
-        return renderSVGLogo('/logos/cbe_birr_normal.svg', 'CBE Birr', 'bg-white border border-purple-300')
+        return renderSVGLogo('/logos/cbe_birr.png', 'CBE Birr', 'bg-white border border-purple-300')
     }
 
     // 2. M-PESA Safaricom
@@ -77,7 +77,7 @@ export function BankBrandLogo({ name, type, className = '', size = 'md' }: BankB
 
     // 4. Commercial Bank of Ethiopia (CBE)
     if (lower.includes('cbe') || lower.includes('commercial bank') || lower.includes('ንግድ ባንክ')) {
-        return renderSVGLogo('/logos/commercial_bank_of_ethiopia.svg', 'Commercial Bank of Ethiopia', 'bg-white border border-slate-200')
+        return renderSVGLogo('/logos/commercial_bank_of_ethiopia.png', 'Commercial Bank of Ethiopia', 'bg-white border border-slate-200')
     }
 
     // 5. Bank of Abyssinia (BOA)

@@ -54,7 +54,7 @@ export function Sidebar() {
 
             {/* Footer / Status Area */}
             <div className="border-t p-4 text-xs text-muted-foreground shrink-0 mt-auto">
-                <p className="font-semibold text-foreground">Hisabe <span className="text-amber-400">ሂሳብ</span></p>
+                <p className="font-semibold text-foreground">Hisabe <span className="text-amber-400">ሒሳብ</span></p>
                 <p>Your Ethiopian Finance OS</p>
             </div>
         </aside>

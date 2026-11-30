@@ -64,36 +64,36 @@ export default function SignInPage() {
     }
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-slate-950 p-4 selection:bg-amber-500/30">
+        <div className="flex min-h-screen items-center justify-center bg-background p-4 selection:bg-amber-500/30">
             <div className="w-full max-w-md">
                 {/* Header */}
                 <div className="mb-8 flex flex-col items-center text-center">
                     <HisabeLogoMark size={72} className="mb-4 shadow-lg shadow-amber-500/10" />
-                    <h1 className="text-3xl font-bold tracking-tight text-white">
-                        Hisabe <span className="text-amber-400">ሂሳብ</span>
+                    <h1 className="text-3xl font-bold tracking-tight text-foreground">
+                        Hisabe <span className="text-amber-500">ሒሳብ</span>
                     </h1>
-                    <p className="mt-2 text-sm text-slate-400">
+                    <p className="mt-2 text-sm text-muted-foreground">
                         Sign in to manage your accounts, expenses, and budgets.
                     </p>
                 </div>
 
                 {/* Card */}
-                <div className="rounded-2xl border border-slate-800/80 bg-slate-900/90 p-8 shadow-2xl backdrop-blur-xl">
+                <div className="rounded-2xl border border-border bg-card p-8 shadow-xl">
                     {!isConfigured && (
-                        <div className="mb-6 flex items-start gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-300">
-                            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-amber-400" />
+                        <div className="mb-6 flex items-start gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-500">
+                            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-amber-500" />
                             <div>
                                 <p className="font-semibold">Firebase Config Missing</p>
-                                <p className="mt-0.5 text-amber-200/80">
-                                    Set your client Firebase credentials in <code className="rounded bg-slate-950 px-1 py-0.5">.env.local</code>.
+                                <p className="mt-0.5 text-amber-600 dark:text-amber-200/80">
+                                    Set your client Firebase credentials in <code className="rounded bg-muted px-1 py-0.5">.env.local</code>.
                                 </p>
                             </div>
                         </div>
                     )}
 
                     {error && (
-                        <div className="mb-6 flex items-center gap-3 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-300">
-                            <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+                        <div className="mb-6 flex items-center gap-3 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-500">
+                            <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
                             <span>{error}</span>
                         </div>
                     )}
@@ -103,10 +103,10 @@ export default function SignInPage() {
                         type="button"
                         onClick={handleGoogleSignIn}
                         disabled={loading || googleLoading || !isConfigured}
-                        className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-700/80 bg-slate-800/80 px-4 py-3 text-sm font-medium text-white transition-all hover:bg-slate-700 hover:border-slate-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex w-full items-center justify-center gap-3 rounded-xl border border-border bg-secondary px-4 py-3 text-sm font-medium text-secondary-foreground transition-all hover:bg-secondary/80 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {googleLoading ? (
-                            <Loader2 className="h-4 w-4 animate-spin text-amber-400" />
+                            <Loader2 className="h-4 w-4 animate-spin text-amber-500" />
                         ) : (
                             <svg className="h-4 w-4" viewBox="0 0 24 24">
                                 <path
@@ -132,9 +132,9 @@ export default function SignInPage() {
 
                     <div className="relative my-6 text-center text-xs">
                         <div className="absolute inset-0 flex items-center">
-                            <div className="w-full border-t border-slate-800" />
+                            <div className="w-full border-t border-border" />
                         </div>
-                        <span className="relative bg-slate-900 px-3 text-slate-500 uppercase tracking-wider">
+                        <span className="relative bg-card px-3 text-muted-foreground uppercase tracking-wider">
                             or with email
                         </span>
                     </div>
@@ -142,37 +142,37 @@ export default function SignInPage() {
                     {/* Email Form */}
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div>
-                            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                            <label className="block text-xs font-medium text-foreground mb-1.5">
                                 Email address
                             </label>
                             <div className="relative">
-                                <Mail className="absolute left-3.5 top-3 h-4 w-4 text-slate-500" />
+                                <Mail className="absolute left-3.5 top-3 h-4 w-4 text-muted-foreground" />
                                 <input
                                     type="email"
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
                                     placeholder="name@example.com"
                                     required
-                                    className="w-full rounded-xl border border-slate-800 bg-slate-950/80 py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-600 transition-colors focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                                    className="w-full rounded-xl border border-input bg-background py-2.5 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                                 />
                             </div>
                         </div>
 
                         <div>
                             <div className="flex items-center justify-between mb-1.5">
-                                <label className="block text-xs font-medium text-slate-300">
+                                <label className="block text-xs font-medium text-foreground">
                                     Password
                                 </label>
                             </div>
                             <div className="relative">
-                                <Lock className="absolute left-3.5 top-3 h-4 w-4 text-slate-500" />
+                                <Lock className="absolute left-3.5 top-3 h-4 w-4 text-muted-foreground" />
                                 <input
                                     type="password"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     placeholder="••••••••"
                                     required
-                                    className="w-full rounded-xl border border-slate-800 bg-slate-950/80 py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-600 transition-colors focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                                    className="w-full rounded-xl border border-input bg-background py-2.5 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                                 />
                             </div>
                         </div>
@@ -180,7 +180,7 @@ export default function SignInPage() {
                         <button
                             type="submit"
                             disabled={loading || googleLoading || !isConfigured}
-                            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-amber-500/20 transition-all hover:from-amber-400 hover:to-amber-500 hover:shadow-amber-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground shadow-md transition-all hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {loading ? (
                                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -194,14 +194,25 @@ export default function SignInPage() {
                     </form>
 
                     {/* Footer link */}
-                    <div className="mt-6 text-center text-xs text-slate-400">
-                        Don&apos;t have an account?{' '}
-                        <Link
-                            href="/sign-up"
-                            className="font-medium text-amber-400 transition-colors hover:text-amber-300 hover:underline"
-                        >
-                            Create one now
-                        </Link>
+                    <div className="mt-6 flex flex-col items-center gap-2 text-center text-xs text-slate-400">
+                        <div>
+                            Don&apos;t have an account?{' '}
+                            <Link
+                                href="/sign-up"
+                                className="font-medium text-amber-400 transition-colors hover:text-amber-300 hover:underline"
+                            >
+                                Create one now
+                            </Link>
+                        </div>
+                        <div className="pt-2 border-t border-slate-800/60 w-full">
+                            <Link
+                                href="/how-it-works"
+                                className="inline-flex items-center gap-1.5 text-xs text-emerald-400 hover:text-emerald-300 transition-colors"
+                            >
+                                <span>Learn how HISABE works</span>
+                                <ArrowRight className="h-3 w-3" />
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </div>

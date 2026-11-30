@@ -29,8 +29,17 @@ export async function getAuthenticatedUser(): Promise<string> {
             }
 
             if (firebaseUid) {
+                const isEmailVerified = Boolean(
+                    decoded.email_verified ||
+                    decoded.firebase?.sign_in_provider === 'google.com' ||
+                    decoded.firebase?.sign_in_provider === 'apple.com'
+                )
                 // Resolve canonical user ID (via auth_identity_mappings)
-                const { canonicalUserId } = await resolveCanonicalIdentity(firebaseUid)
+                const { canonicalUserId } = await resolveCanonicalIdentity(
+                    firebaseUid,
+                    email,
+                    isEmailVerified
+                )
 
                 // Ensure profile row exists safely
                 await ensureProfileForIdentity({

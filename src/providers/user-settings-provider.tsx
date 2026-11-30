@@ -112,32 +112,27 @@ export function UserSettingsProvider({
             'dark'
         )
 
-        if (settings.theme === 'dark') {
+        if (settings.theme === 'dark' || settings.theme === 'hisabe-classic') {
             root.classList.add('dark', 'theme-dark')
-        } else if (settings.theme === 'hisabe-classic') {
-            root.classList.add('dark', 'theme-hisabe-classic')
-        } else if (settings.theme === 'emerald') {
-            root.classList.add('dark', 'theme-emerald')
-        } else if (settings.theme === 'violet') {
-            root.classList.add('dark', 'theme-violet')
-        } else if (settings.theme === 'light-emerald') {
-            root.classList.add('theme-light-emerald')
-        } else if (settings.theme === 'light-blue') {
-            root.classList.add('theme-light-blue')
-        } else if (settings.theme === 'light-amber') {
-            root.classList.add('theme-light-amber')
-        } else if (settings.theme === 'light-purple') {
-            root.classList.add('theme-light-purple')
+            try { localStorage.setItem('hisabe_theme', 'dark') } catch (_) {}
         } else if (settings.theme === 'system') {
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-            if (prefersDark) {
-                root.classList.add('dark', 'theme-dark')
-            } else {
-                root.classList.add('theme-light')
+            try { localStorage.setItem('hisabe_theme', 'system') } catch (_) {}
+            const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+            const applySystemTheme = () => {
+                root.classList.remove('dark', 'theme-dark', 'theme-light')
+                if (mediaQuery.matches) {
+                    root.classList.add('dark', 'theme-dark')
+                } else {
+                    root.classList.add('theme-light')
+                }
             }
+            applySystemTheme()
+            mediaQuery.addEventListener('change', applySystemTheme)
+            return () => mediaQuery.removeEventListener('change', applySystemTheme)
         } else {
             // Default: light mode
             root.classList.add('theme-light')
+            try { localStorage.setItem('hisabe_theme', 'light') } catch (_) {}
         }
     }, [settings.font_size, settings.reduced_motion, settings.theme])
 

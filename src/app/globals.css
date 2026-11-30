@@ -130,71 +130,11 @@
 }
 
 /* ============================================================
-   HISABE SIGNATURE THEMES
-   Applied via root class by UserSettingsProvider.
-   "hisabe-classic" mirrors the current live UI exactly.
+   HISABE CENTRALIZED THEME SYSTEM (LIGHT / DARK / SYSTEM)
    ============================================================ */
 
-/* ── 1. HISABE CLASSIC (Signature dark slate + emerald — DEFAULT) ── */
-.theme-hisabe-classic {
-  --background: #020617;       /* slate-950 */
-  --foreground: #f1f5f9;       /* slate-100 */
-  --card: #0f172a;             /* slate-900 */
-  --card-foreground: #f1f5f9;
-  --popover: #0f172a;
-  --popover-foreground: #f1f5f9;
-  --primary: #10b981;          /* emerald-500 */
-  --primary-foreground: #f0fdf4;
-  --secondary: #1e293b;        /* slate-800 */
-  --secondary-foreground: #cbd5e1;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8; /* slate-400 */
-  --accent: #0f172a;
-  --accent-foreground: #10b981;
-  --destructive: #ef4444;
-  --border: #1e293b;
-  --input: #1e293b;
-  --ring: #10b981;
-  --sidebar: #0f172a;
-  --sidebar-foreground: #f1f5f9;
-  --sidebar-primary: #10b981;
-  --sidebar-primary-foreground: #f0fdf4;
-  --sidebar-accent: #1e293b;
-  --sidebar-accent-foreground: #f1f5f9;
-  --sidebar-border: #1e293b;
-}
-
-/* ── 2. PURE DARK (Neutral dark — no green accent) ── */
-.theme-dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-}
-
-/* ── 3. LIGHT CLASSIC (Clean white — DEFAULT) ── */
+/* ── 1. LIGHT MODE (Default) ── */
+:root:not(.dark),
 .theme-light {
   --background: #f8fafc;
   --foreground: #0f172a;
@@ -202,26 +142,80 @@
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
-  --primary: #10b981;
+  --primary: #0d5c3a;          /* Signature HISABE Forest Green */
   --primary-foreground: #ffffff;
   --secondary: #f1f5f9;
   --secondary-foreground: #1e293b;
   --muted: #f1f5f9;
   --muted-foreground: #64748b;
-  --accent: #f1f5f9;
-  --accent-foreground: #10b981;
+  --accent: #f0fdf4;
+  --accent-foreground: #0d5c3a;
   --destructive: #ef4444;
   --border: #e2e8f0;
   --input: #e2e8f0;
-  --ring: #10b981;
+  --ring: #0d5c3a;
   --sidebar: #ffffff;
   --sidebar-foreground: #0f172a;
-  --sidebar-primary: #10b981;
+  --sidebar-primary: #0d5c3a;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f1f5f9;
-  --sidebar-accent-foreground: #0f172a;
+  --sidebar-accent: #f0fdf4;
+  --sidebar-accent-foreground: #0d5c3a;
   --sidebar-border: #e2e8f0;
+  --sidebar-ring: #0d5c3a;
+}
+
+/* ── 2. DARK MODE (Cohesive dark charcoal + emerald accent) ── */
+.dark,
+.theme-dark,
+.theme-hisabe-classic {
+  --background: #090e0c;       /* deep dark charcoal/forest */
+  --foreground: #f1f5f3;       /* crisp light text */
+  --card: #0e1713;             /* elevated dark card surface */
+  --card-foreground: #f1f5f3;
+  --popover: #0e1713;
+  --popover-foreground: #f1f5f3;
+  --primary: #10b981;          /* HISABE emerald brand accent */
+  --primary-foreground: #022c22;
+  --secondary: #13241d;
+  --secondary-foreground: #d1fae5;
+  --muted: #13241d;
+  --muted-foreground: #94a89e; /* readable muted label */
+  --accent: #13241d;
+  --accent-foreground: #34d399;
+  --destructive: #ef4444;
+  --border: #1a2f26;           /* subtle dark border */
+  --input: #13241d;
+  --ring: #10b981;
+  --sidebar: #0e1713;
+  --sidebar-foreground: #f1f5f3;
+  --sidebar-primary: #10b981;
+  --sidebar-primary-foreground: #022c22;
+  --sidebar-accent: #13241d;
+  --sidebar-accent-foreground: #f1f5f3;
+  --sidebar-border: #1a2f26;
   --sidebar-ring: #10b981;
+}
+
+/* Fallback mappings to guarantee complete light/dark theme switching across all components */
+:root:not(.dark) .bg-slate-950,
+:root:not(.dark) .bg-slate-900 {
+  background-color: var(--card) !important;
+  color: var(--card-foreground) !important;
+}
+:root:not(.dark) .border-slate-800,
+:root:not(.dark) .border-slate-700 {
+  border-color: var(--border) !important;
+}
+:root:not(.dark) .text-slate-400,
+:root:not(.dark) .text-slate-300 {
+  color: var(--muted-foreground) !important;
+}
+:root:not(.dark) h1.text-white,
+:root:not(.dark) h2.text-white,
+:root:not(.dark) h3.text-white,
+:root:not(.dark) p.text-white,
+:root:not(.dark) span.text-white:not([class*="bg-"]):not([class*="badge"]) {
+  color: var(--foreground) !important;
 }
 
 /* ── 3b. LIGHT EMERALD (Mint nature light) ── */

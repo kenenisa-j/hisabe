@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "3354008666",
+    "project_id": "hisabe-2adee",
+    "storage_bucket": "hisabe-2adee.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:3354008666:android:9ebbbf8b6e479c25ab0c63",
+        "android_client_info": {
+          "package_name": "com.hisabe.app.hisabe_mobile"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "3354008666-a3lhq9vopg2a91ne3d9icvgk5saqaagl.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAAWTnJAJpr8wUqDPwRRedV9DHbT2wg1bE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "3354008666-a3lhq9vopg2a91ne3d9icvgk5saqaagl.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

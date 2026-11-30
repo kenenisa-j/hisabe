@@ -5,7 +5,8 @@ export interface CreateAccountInput {
     name: string
     type: AccountType
     currency?: Currency
-    initialBalance: number
+    initialBalance?: number
+    balance?: number
     allowOverdraft?: boolean
 }
 
@@ -13,6 +14,7 @@ export interface UpdateAccountInput {
     name?: string
     type?: AccountType
     currency?: Currency
+    isArchived?: boolean
 }
 
 /**
@@ -79,8 +81,9 @@ export async function createAccount(userId: string, input: CreateAccountInput) {
         throw new Error('Account name is required.')
     }
 
+    const initialBalance = input.initialBalance ?? input.balance ?? 0
     const allowOverdraft = input.allowOverdraft ?? false
-    if (!allowOverdraft && input.initialBalance < 0) {
+    if (!allowOverdraft && initialBalance < 0) {
         throw new Error('Initial balance cannot be negative for a standard account.')
     }
 
@@ -94,7 +97,7 @@ export async function createAccount(userId: string, input: CreateAccountInput) {
             ${name},
             ${type},
             ${currency},
-            ${input.initialBalance},
+            ${initialBalance},
             ${allowOverdraft}
         )
         RETURNING *
@@ -124,6 +127,7 @@ export async function updateAccount(userId: string, accountId: string, data: Upd
           name = COALESCE(${data.name ?? null}, name),
           type = COALESCE(${data.type ?? null}, type),
           currency = COALESCE(${data.currency ?? null}, currency),
+          is_archived = COALESCE(${data.isArchived ?? null}, is_archived),
           updated_at = NOW()
         WHERE id = ${accountId} AND user_id = ${userId}
         RETURNING *

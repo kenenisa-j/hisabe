@@ -15,7 +15,7 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  title: 'Hisabe ሂሳብ — Ethiopian Finance',
+  title: 'Hisabe ሒሳብ — Ethiopian Finance',
   description: 'Track your ETB & USD expenses, budgets, savings, and debts — built for Ethiopia.',
   manifest: '/manifest.webmanifest',
   icons: [
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'Hisabe ሂሳብ',
+    title: 'Hisabe ሒሳብ',
   },
   formatDetection: {
     telephone: false,
@@ -40,6 +40,32 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="theme-light" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var saved = localStorage.getItem('hisabe_theme') || 'light';
+                  var root = document.documentElement;
+                  root.classList.remove('dark', 'theme-dark', 'theme-light');
+                  if (saved === 'dark') {
+                    root.classList.add('dark', 'theme-dark');
+                  } else if (saved === 'system') {
+                    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                      root.classList.add('dark', 'theme-dark');
+                    } else {
+                      root.classList.add('theme-light');
+                    }
+                  } else {
+                    root.classList.add('theme-light');
+                  }
+                } catch(e) {}
+              })();
+            `,
+          }}
+        />
+      </head>
       <body className={inter.className} suppressHydrationWarning>
         <AuthProvider>
           {children}

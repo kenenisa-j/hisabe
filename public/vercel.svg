@@ -62,7 +62,7 @@
   <path d="M 110 300 Q 200 220 380 140" fill="none" stroke="url(#goldAccent)" stroke-width="12" stroke-linecap="round" filter="url(#glow)"/>
   <path d="M 345 135 L 385 135 L 385 175" fill="none" stroke="url(#goldAccent)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <!-- Stylized Ethiopic Ge'ez Character: ሂ (Hi for Hisabe / ሂሳብ) -->
+  <!-- Stylized Ethiopic Ge'ez Character: ሒ (Hi for Hisabe / ሒሳብ) -->
   <g filter="url(#shadow)">
     <!-- Left Vertical Stem -->
     <rect x="295" y="220" width="22" height="160" rx="11" fill="url(#goldAccent)" />
@@ -83,5 +83,5 @@
   </g>
 
   <!-- Subtitle Text / Ethiopian Finance Branding -->
-  <text x="256" y="445" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="800" fill="#F8FAFC" text-anchor="middle" letter-spacing="4">HISABE • ሂሳብ</text>
+  <text x="256" y="445" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="800" fill="#F8FAFC" text-anchor="middle" letter-spacing="4">HISABE • ሒሳብ</text>
 </svg>
