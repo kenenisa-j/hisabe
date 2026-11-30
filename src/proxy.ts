@@ -6,9 +6,14 @@ const PUBLIC_PATHS = [
     '/',
     '/sign-in',
     '/sign-up',
+    '/forgot-password',
+    '/how-it-works',
     '/api/auth/session',
     '/api/webhooks',
     '/api/v1',
+    '/logos',
+    '/icons',
+    '/favicon',
 ]
 
 function isPublicPath(pathname: string): boolean {
@@ -17,9 +22,11 @@ function isPublicPath(pathname: string): boolean {
     )
 }
 
-export default async function middleware(req: NextRequest) {
+export default async function proxy(req: NextRequest) {
     const { pathname } = req.nextUrl
-    const hasFirebaseSession = Boolean(req.cookies.get('__session')?.value)
+    const hasFirebaseSession = Boolean(
+        req.cookies.get('__session')?.value || req.cookies.get('firebaseToken')?.value
+    )
 
     // Protect non-public routes — redirects to /sign-in for page requests
     if (!isPublicPath(pathname) && !hasFirebaseSession) {

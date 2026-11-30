@@ -998,9 +998,11 @@ class _HowItWorksScreenState extends ConsumerState<HowItWorksScreen> {
                 // ── Try Feature Directly in HISABE ───────────────────────────
                 InkWell(
                   onTap: () {
-                    // Navigate to real app feature
+                    // Navigate to real app feature.
+                    // Use context.go() so StatefulShellRoute tabs (e.g. /home)
+                    // navigate correctly instead of pushing a blank overlay.
                     if (step.tryActionRoute.isNotEmpty) {
-                      context.push(step.tryActionRoute);
+                      context.go(step.tryActionRoute);
                     }
                   },
                   borderRadius: BorderRadius.circular(12),

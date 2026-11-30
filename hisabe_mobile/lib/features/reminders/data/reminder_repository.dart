@@ -520,28 +520,23 @@ class ReminderRepository {
       // 1. Request notification permissions if on Android
       await _notificationService.requestPermissions();
 
-      // 2. Clean up any accidental duplicate reminders
+      // 2. Clean up any accidental duplicate reminders first
       await deduplicateAndCleanReminders();
 
-      // 3. Check if active daily expense reminder already exists for this user
+      // 3. Re-query after dedup to get surviving daily expense rows
       final existingDaily = await (_db.select(_db.localReminders)
             ..where((r) =>
                 r.userId.equals(_userId) &
                 r.type.equals(ReminderType.dailyExpense.value) &
                 r.deletedAt.isNull() &
-                r.isCompleted.equals(false)))
+                r.isCompleted.equals(false) &
+                r.isEnabled.equals(true)))
           .get();
 
       if (existingDaily.isEmpty) {
+        // No daily reminder yet — create one
         final now = DateTime.now();
-        // Default time: 20:00 (8:00 PM)
-        final scheduled = DateTime(
-          now.year,
-          now.month,
-          now.day,
-          20,
-          0,
-        );
+        final scheduled = DateTime(now.year, now.month, now.day, 20, 0);
 
         await createReminder(
           title: 'Daily Expense Log',
@@ -551,15 +546,29 @@ class ReminderRepository {
           repeatFrequency: RepeatFrequency.daily,
           timeOfDay: '20:00',
         );
+      } else {
+        // Cancel all existing OS alarms for daily expense, then re-schedule only the first one
+        // This prevents the double-notification when rescheduleAllActiveReminders() also fires
+        for (final r in existingDaily) {
+          await _notificationService.cancelNotification(r.notificationId);
+        }
+        // Re-schedule only the primary (first) surviving daily reminder
+        final primary = _mapToModel(existingDaily.first);
+        await _scheduleNotificationForModel(primary);
       }
     } catch (e) {
       debugPrint('[ReminderRepository] ensureDefaultDailyReminder error: $e');
     }
   }
 
-  /// Reschedules all active reminders (Called on reboot, app start & timezone update)
+  /// Reschedules all active reminders (Called on reboot, app start & timezone update).
+  /// Daily expense reminders are handled separately by [ensureDefaultDailyReminder]
+  /// to prevent duplicate OS alarms when both methods run at app start.
   Future<void> rescheduleAllActiveReminders() async {
     if (_db == null) return;
+
+    // First deduplicate to ensure a clean slate
+    await deduplicateAndCleanReminders();
 
     final rows = await (_db.select(_db.localReminders)
           ..where((r) =>
@@ -568,8 +577,20 @@ class ReminderRepository {
               r.isCompleted.equals(false)))
         .get();
 
+    // Track which daily expense notification IDs we've already scheduled so we
+    // never fire the same OS alarm slot twice
+    final scheduledDailyIds = <int>{};
+
     for (final row in rows) {
       final model = _mapToModel(row);
+      if (model.type == ReminderType.dailyExpense) {
+        // Only schedule the first daily expense alarm; skip all duplicates
+        if (scheduledDailyIds.isNotEmpty) {
+          await _notificationService.cancelNotification(model.notificationId);
+          continue;
+        }
+        scheduledDailyIds.add(model.notificationId);
+      }
       await _scheduleNotificationForModel(model);
     }
   }

@@ -8,7 +8,9 @@ import 'package:hisabe_mobile/features/bank_sms_sync/domain/models/registered_ba
 import 'package:hisabe_mobile/features/bank_sms_sync/presentation/providers/bank_sms_sync_providers.dart';
 
 class RegisteredBankAccountsScreen extends ConsumerStatefulWidget {
-  const RegisteredBankAccountsScreen({super.key});
+  final String? initialBankCodeToAdd;
+
+  const RegisteredBankAccountsScreen({super.key, this.initialBankCodeToAdd});
 
   @override
   ConsumerState<RegisteredBankAccountsScreen> createState() =>
@@ -17,7 +19,20 @@ class RegisteredBankAccountsScreen extends ConsumerStatefulWidget {
 
 class _RegisteredBankAccountsScreenState
     extends ConsumerState<RegisteredBankAccountsScreen> {
-  void _showAddAccountSheet(BuildContext context) {
+  @override
+  void initState() {
+    super.initState();
+    final code = widget.initialBankCodeToAdd;
+    if (code != null && code.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _showAddAccountSheet(context, initialBankCode: code);
+        }
+      });
+    }
+  }
+
+  void _showAddAccountSheet(BuildContext context, {String? initialBankCode}) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -25,7 +40,7 @@ class _RegisteredBankAccountsScreenState
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (ctx) => const _AddAccountBottomSheet(),
+      builder: (ctx) => _AddAccountBottomSheet(initialBankCode: initialBankCode),
     );
   }
 
@@ -368,7 +383,9 @@ class _RegisteredBankAccountsScreenState
 }
 
 class _AddAccountBottomSheet extends ConsumerStatefulWidget {
-  const _AddAccountBottomSheet();
+  final String? initialBankCode;
+
+  const _AddAccountBottomSheet({this.initialBankCode});
 
   @override
   ConsumerState<_AddAccountBottomSheet> createState() => _AddAccountBottomSheetState();
@@ -383,6 +400,18 @@ class _AddAccountBottomSheetState extends ConsumerState<_AddAccountBottomSheet> 
   String? _selectedHisabeAccountName;
   String? _accountError;
   bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialBankCode?.trim().toUpperCase();
+    if (initial != null && initial.isNotEmpty) {
+      final match = _supportedBanks.where((b) => b['code'] == initial).firstOrNull;
+      if (match != null) {
+        _selectedBankCode = match['code']!;
+      }
+    }
+  }
 
   static const _supportedCurrencies = ['ETB', 'USD', 'EUR', 'GBP'];
 

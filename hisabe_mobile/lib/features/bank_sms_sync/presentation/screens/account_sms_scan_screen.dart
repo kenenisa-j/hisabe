@@ -36,6 +36,16 @@ class _AccountSmsScanScreenState extends ConsumerState<AccountSmsScanScreen> {
   bool _hasScanned = false;
   List<ParsedBankTransaction> _scannedTransactions = [];
 
+  // Search state
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   Future<void> _startScan() async {
     final smsService = ref.read(automaticSmsListenerServiceProvider);
 
@@ -103,7 +113,19 @@ class _AccountSmsScanScreenState extends ConsumerState<AccountSmsScanScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final grouped = _groupTransactionsByDay(_scannedTransactions);
+    // Filter transactions by search query before grouping
+    final filtered = _searchQuery.isEmpty
+        ? _scannedTransactions
+        : _scannedTransactions.where((tx) {
+            final q = _searchQuery.toLowerCase();
+            return tx.amount.toString().contains(q) ||
+                (tx.senderName ?? '').toLowerCase().contains(q) ||
+                (tx.receiverName ?? '').toLowerCase().contains(q) ||
+                (tx.senderOrCounterparty ?? '').toLowerCase().contains(q) ||
+                (tx.note ?? '').toLowerCase().contains(q);
+          }).toList();
+
+    final grouped = _groupTransactionsByDay(filtered);
     final totalIncome = _scannedTransactions
         .where((t) => t.direction == BankTransactionDirection.income)
         .fold(0.0, (sum, t) => sum + t.amount);
@@ -366,7 +388,62 @@ class _AccountSmsScanScreenState extends ConsumerState<AccountSmsScanScreen> {
 
             const SizedBox(height: 16),
 
-            if (_scannedTransactions.isEmpty)
+            // Search bar (only shown after scan with results)
+            if (_scannedTransactions.isNotEmpty) ...[
+              TextField(
+                controller: _searchController,
+                onChanged: (value) => setState(() => _searchQuery = value.trim()),
+                decoration: InputDecoration(
+                  hintText: 'Search transactions…',
+                  hintStyle: TextStyle(fontSize: 13, color: Colors.grey.shade500),
+                  prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                  suffixIcon: _searchQuery.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.close_rounded, size: 18),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _searchQuery = '');
+                          },
+                        )
+                      : null,
+                  filled: true,
+                  fillColor: Colors.grey.shade100,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+
+            if (filtered.isEmpty && _searchQuery.isNotEmpty)
+              Card(
+                elevation: 0,
+                color: Colors.grey.shade50,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
+                  child: Column(
+                    children: [
+                      Icon(Icons.search_off_rounded, size: 40, color: Colors.grey.shade400),
+                      const SizedBox(height: 10),
+                      const Text(
+                        'No Matching Transactions Found',
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'No transactions match your search. Try a different amount, name, or date.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 12, color: Colors.grey.shade600, height: 1.4),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else if (_scannedTransactions.isEmpty)
               Card(
                 elevation: 0,
                 color: Colors.grey.shade50,

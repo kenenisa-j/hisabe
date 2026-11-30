@@ -332,7 +332,7 @@ class _BankSmsSyncScreenState extends ConsumerState<BankSmsSyncScreen> {
                     ),
                     onPressed: () {
                       Navigator.pop(ctx);
-                      context.push('/bank-sms-sync/accounts');
+                      context.push('/bank-sms-sync/accounts?addBank=${Uri.encodeComponent(bank.code)}');
                     },
                   ),
                 ),
@@ -565,7 +565,7 @@ class _BankSmsSyncScreenState extends ConsumerState<BankSmsSyncScreen> {
                                     tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                                 onPressed: () {
                                   Navigator.pop(dctx);
-                                  context.push('/bank-sms-sync/accounts');
+                                  context.push('/bank-sms-sync/accounts?addBank=${Uri.encodeComponent(bank.code)}');
                                 },
                                 child: const Text('Register Account',
                                     style: TextStyle(color: Colors.white)),
@@ -593,7 +593,7 @@ class _BankSmsSyncScreenState extends ConsumerState<BankSmsSyncScreen> {
                     ),
                     onPressed: () {
                       Navigator.pop(ctx);
-                      context.push('/bank-sms-sync/accounts');
+                      context.push('/bank-sms-sync/accounts?addBank=${Uri.encodeComponent(bank.code)}');
                     },
                   ),
                 ),

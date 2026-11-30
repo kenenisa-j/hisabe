@@ -416,7 +416,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/bank-sms-sync/accounts',
-        builder: (context, state) => const RegisteredBankAccountsScreen(),
+        builder: (context, state) {
+          final addBank = state.uri.queryParameters['addBank'];
+          return RegisteredBankAccountsScreen(initialBankCodeToAdd: addBank);
+        },
       ),
       GoRoute(
         path: '/bank-sms-sync/import',
