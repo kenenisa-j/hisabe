@@ -332,7 +332,8 @@ class _BankSmsSyncScreenState extends ConsumerState<BankSmsSyncScreen> {
                     ),
                     onPressed: () {
                       Navigator.pop(ctx);
-                      context.push('/bank-sms-sync/accounts?addBank=${Uri.encodeComponent(bank.code)}');
+                      // Navigate to registered accounts and open the add-account sheet
+                      context.push('/bank-sms-sync/accounts');
                     },
                   ),
                 ),

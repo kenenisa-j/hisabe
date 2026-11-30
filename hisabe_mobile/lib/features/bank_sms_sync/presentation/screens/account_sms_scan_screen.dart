@@ -122,7 +122,8 @@ class _AccountSmsScanScreenState extends ConsumerState<AccountSmsScanScreen> {
                 (tx.senderName ?? '').toLowerCase().contains(q) ||
                 (tx.receiverName ?? '').toLowerCase().contains(q) ||
                 (tx.senderOrCounterparty ?? '').toLowerCase().contains(q) ||
-                (tx.note ?? '').toLowerCase().contains(q);
+                (tx.transactionReference ?? '').toLowerCase().contains(q) ||
+                (tx.rawMessage ?? '').toLowerCase().contains(q);
           }).toList();
 
     final grouped = _groupTransactionsByDay(filtered);
